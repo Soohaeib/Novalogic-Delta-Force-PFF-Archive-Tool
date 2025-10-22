@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PFF Archive Manager</title>
+    <link rel="stylesheet" href="res/main.css">
+</head>
+
+<body>
+    <div id="app-container" class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <nav id="menu-bar" class="menu-bar" aria-label="Application menu">
+                <button class="menu-btn" data-menu-id="file">File</button>
+                <button class="menu-btn" data-menu-id="edit">Edit</button>
+                <button class="menu-btn" data-menu-id="archive">Archive</button>
+                <button class="menu-btn" data-menu-id="help">Help</button>
+            </nav>
+        </header>
+
+        <!-- Main Content -->
+        <main id="app-main" class="app-main">
+            <!-- Welcome Screen -->
+            <div id="welcome" class="welcome-screen" aria-hidden="false">
+                <svg viewBox="0 0 576 512" fill="currentColor" aria-hidden="true">
+                    <path
+                        d="M560 288h-80v96h80c8.8 0 16-7.2 16-16V304c0-8.8-7.2-16-16-16zM0 304c0-8.8 7.2-16 16-16h80v96H16c-8.8 0-16-7.2-16-16V304zM496 0H80C53.5 0 32 21.5 32 48v160h512V48c0-26.5-21.5-48-48-48zm48 240H32v176c0 44.2 35.8 80 80 80h352c44.2 0 80-35.8 80-80V240z" />
+                </svg>
+                <h2>PFF Archive Manager</h2>
+                <p>Use the File menu or press <span class="kbd">Ctrl+O</span> to open an archive / <span
+                        class="kbd">Ctrl+N</span> for a new one</p>
+            </div>
+
+            <!-- Main Application View -->
+            <div id="main-area" class="main-layout hidden">
+                <div class="panel-left">
+                    <div class="controls-bar">
+                        <input id="search-input" class="search-input" placeholder="Search files (Ctrl+F)"
+                            aria-label="Search files" />
+                        <label class="checkbox-label"><input id="show-dead-checkbox" type="checkbox" /> <span>Show
+                                deleted</span></label>
+                    </div>
+
+                    <div class="table-panel">
+                        <div class="table-header" id="table-header">
+                            <div class="header-col" data-col="filename">Filename <span id="icon-filename"></span></div>
+                            <div class="header-col" data-col="size">Size <span id="icon-size"></span></div>
+                            <div class="header-col" data-col="timestamp">Date Modified <span id="icon-ts"></span></div>
+                        </div>
+                        <div class="table-container-wrap" id="table-container" tabindex="0">
+                            <div id="table-content" class="table-content-virtual"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <aside class="panel-right">
+                    <h3>Details</h3>
+                    <div id="details-content" class="details-content">
+                        <em>Select a file to see details.</em>
+                    </div>
+                </aside>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <div class="footer-left">
+                <span id="status-text">Ready</span>
+                <span id="selection-info" class="selection-info"></span>
+            </div>
+            <div id="version-info" class="footer-center"></div>
+            <div id="archive-info" class="footer-right">Archive: Not Loaded</div>
+        </footer>
+    </div>
+
+    <!-- Modals & Context Menus will be injected here -->
+    <div id="modal-container"></div>
+    <div id="context-menu" class="context-menu hidden"></div>
+
+    <!-- Guide Template -->
+    <template id="detailed-guide-template">
+        <div class="guide-modal-body">
+            <h1 class="guide-title">User Guide</h1>
+
+            <h2 class="guide-h2">Getting Started</h2>
+            <p class="guide-p">Create, open, or manage PFF archives using the File menu.</p>
+            <ul class="guide-list">
+                <li><span class="kbd">Ctrl+N</span> — Create a new, empty <span class="kbd">.pff</span> file.</li>
+                <li><span class="kbd">Ctrl+O</span> — Open an existing <span class="kbd">.pff</span> file.</li>
+                <li><span class="kbd">Ctrl+I</span> — Add files to the current archive.</li>
+                <li><span class="kbd">Ctrl+S</span> — Save changes to the current archive.</li>
+            </ul>
+
+            <h2 class="guide-h2">Navigation & Selection</h2>
+            <p class="guide-p">Efficiently navigate and select files in the main table.</p>
+            <div class="guide-panel">
+                <strong>Selection Methods</strong>
+                <ul class="guide-list">
+                    <li><strong>Arrow Keys:</strong> Use <span class="kbd">↑</span> and <span class="kbd">↓</span> to
+                        move the selection up and down.</li>
+                    <li><strong>Single Click:</strong> Select a single file.</li>
+                    <li><strong>Ctrl + Click:</strong> Add or remove a file from the current selection.</li>
+                    <li><strong>Shift + Click:</strong> Select a range of files.</li>
+                    <li><span class="kbd">Ctrl+A</span>: Select all files currently visible.</li>
+                </ul>
+            </div>
+
+            <h2 class="guide-h2">File Management</h2>
+            <p class="guide-p">Perform common file operations on selected items.</p>
+            <ul class="guide-list">
+                <li><strong>Exporting (<span class="kbd">Ctrl+E</span>):</strong> Save selected files to a folder on
+                    your computer.</li>
+                <li><strong>Renaming (<span class="kbd">F2</span>):</strong> Rename a single selected file.</li>
+                <li><strong>Deleting (<span class="kbd">Del</span>):</strong> Marks files as <code
+                        class="code-inline">&lt;DEAD SPACE&gt;</code>. Their data remains in the archive but is hidden
+                    by default.</li>
+            </ul>
+
+            <h2 class="guide-h2">Archive Optimization</h2>
+            <p class="guide-p">The "Optimize" function (<span class="kbd">F5</span>) rewrites the archive, permanently
+                removing the data from any files marked as <code class="code-inline">&lt;DEAD SPACE&gt;</code>. This
+                reduces the total archive size.</p>
+            <div class="guide-note">
+                <strong>Warning:</strong> Optimization is irreversible. The Undo (<span class="kbd">Ctrl+Z</span>)
+                command cannot recover data that has been removed through optimization.
+            </div>
+        </div>
+    </template>
+
+    <script src="res/main.js"></script>
+</body>
+
+</html>
