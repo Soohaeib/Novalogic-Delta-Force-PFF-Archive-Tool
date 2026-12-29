@@ -1,0 +1,43 @@
+name: Build & Release (Tauri v2)
+
+on:
+  push:
+    tags:
+      - 'v2*'
+  workflow_dispatch:
+
+jobs:
+  release-windows:
+    permissions:
+      contents: write
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install frontend CLI
+        run: npm ci
+
+      - name: Build and upload Tauri release
+        uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: 'PFF Archive Manager ${{ github.ref_name }}'
+          releaseBody: 'Final standalone Windows release built with Tauri v2 (Rust + WebView2).'
+          releaseDraft: false
+          prerelease: false
